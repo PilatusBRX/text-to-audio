@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Convert text into American
+     English speech with incredibly natural-sounding audio. Listen to clear,
+     authentic human voices. Try it now!">
+    <title>Text to Speech - American English</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .controls {
+            margin-top: 20px;
+        }
+
+        .control-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        select,
+        input[type="range"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+        }
+
+        input[type="range"] {
+            padding: 0;
+            cursor: pointer;
+        }
+
+        .range-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-play {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-play:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-stop {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-stop:hover {
+            background: #d32f2f;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(244, 67, 54, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .status {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .status.speaking {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .status.ready {
+            background: #f1f8e9;
+            color: #558b2f;
+        }
+
+        .status.error {
+            background: #ffebee;
+            color: #c62828;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🎙️ Text to Speech</h1>
+        <p class="subtitle">Convert text to natural American English speech</p>
+
+        <textarea id="textInput"
+            placeholder="Enter your text here...">Hello! This is a demonstration of American English text-to-speech technology. The voice should sound natural and have an American accent.</textarea>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="voiceSelect">Voice:</label>
+                <select id="voiceSelect"></select>
+            </div>
+
+            <div class="control-group">
+                <label for="rateInput">Speed: <span id="rateValue">1.0</span>x</label>
+                <input type="range" id="rateInput" min="0.5" max="2" step="0.1" value="1">
+                <div class="range-labels">
+                    <span>Slower</span>
+                    <span>Faster</span>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label for="pitchInput">Pitch: <span id="pitchValue">1.0</span></label>
+                <input type="range" id="pitchInput" min="0.5" max="2" step="0.1" value="1">
+                <div class="range-labels">
+                    <span>Lower</span>
+                    <span>Higher</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <button class="btn-play" id="playBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                Speak
+            </button>
+            <button class="btn-stop" id="stopBtn" disabled>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="6" y="6" width="12" height="12"></rect>
+                </svg>
+                Stop
+            </button>
+        </div>
+
+        <div class="status ready" id="status">Ready to speak</div>
+    </div>
+
+    <script>
+        let voices = [];
+        let currentUtterance = null;
+
+        // Elementos DOM
+        const textInput = document.getElementById('textInput');
+        const voiceSelect = document.getElementById('voiceSelect');
+        const rateInput = document.getElementById('rateInput');
+        const pitchInput = document.getElementById('pitchInput');
+        const rateValue = document.getElementById('rateValue');
+        const pitchValue = document.getElementById('pitchValue');
+        const playBtn = document.getElementById('playBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const status = document.getElementById('status');
+
+        // Carregar vozes
+        function loadVoices() {
+            const allVoices = speechSynthesis.getVoices();
+
+            // Filtrar vozes em inglês americano E naturais/neurais
+            const enUSVoices = allVoices.filter(voice => {
+                const isEnUS = voice.lang === 'en-US' || voice.lang === 'en_US';
+                const name = voice.name.toLowerCase();
+
+                // Excluir vozes ruins especificamente
+                const isBadVoice = name.includes('bad news') ||
+                    name.includes('good news') ||
+                    name.includes('bells') ||
+                    name.includes('bubbles') ||
+                    name.includes('cellos') ||
+                    name.includes('superstar') ||
+                    name.includes('trinoids');
+
+                if (isBadVoice) return false;
+
+                // Aceitar TODAS as vozes online (não-locais) pois são geralmente de melhor qualidade
+                // OU vozes locais que são conhecidas por serem boas
+                const isGoodVoice = !voice.localService || // Todas online
+                    voice.name.includes('Google') ||
+                    voice.name.includes('Microsoft') ||
+                    voice.name.includes('Premium') ||
+                    voice.name.includes('Neural') ||
+                    voice.name.includes('Natural') ||
+                    voice.name.includes('Enhanced') ||
+                    voice.name.includes('WaveNet') ||
+                    voice.name.includes('Studio') ||
+                    // Vozes Mac/Apple conhecidas
+                    voice.name.includes('Samantha') ||
+                    voice.name.includes('Alex') ||
+                    voice.name.includes('Allison') ||
+                    voice.name.includes('Ava') ||
+                    voice.name.includes('Bruce') ||
+                    voice.name.includes('Fred') ||
+                    voice.name.includes('Junior') ||
+                    voice.name.includes('Ralph') ||
+                    voice.name.includes('Tom') ||
+                    voice.name.includes('Susan') ||
+                    voice.name.includes('Vicki') ||
+                    voice.name.includes('Victoria');
+
+                return isEnUS && isGoodVoice;
+            });
+
+            // Limpar select
+            voiceSelect.innerHTML = '';
+
+            if (enUSVoices.length === 0) {
+                voiceSelect.innerHTML = '<option>No natural American English voices available</option>';
+                updateStatus('error', 'No natural voices found. Try Chrome browser for better voices.');
+                return;
+            }
+
+            // Ordenar vozes por qualidade (Google primeiro, depois Microsoft, depois outras)
+            enUSVoices.sort((a, b) => {
+                if (a.name.includes('Google') && !b.name.includes('Google')) return -1;
+                if (!a.name.includes('Google') && b.name.includes('Google')) return 1;
+                if (a.name.includes('Microsoft') && !b.name.includes('Microsoft')) return -1;
+                if (!a.name.includes('Microsoft') && b.name.includes('Microsoft')) return 1;
+                return a.name.localeCompare(b.name);
+            });
+
+            // Adicionar vozes ao select com informação de gênero quando possível
+            enUSVoices.forEach((voice, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+
+                // Adicionar indicador de tipo de voz e gênero
+                let voiceType = '';
+                const nameLower = voice.name.toLowerCase();
+
+                if (voice.name.includes('Google')) voiceType = ' 🌟';
+                else if (voice.name.includes('Microsoft')) voiceType = ' ⭐';
+                else if (voice.name.includes('Neural') || voice.name.includes('WaveNet')) voiceType = ' 🎯';
+
+                // Identificar vozes masculinas conhecidas
+                const maleVoices = ['alex', 'bruce', 'fred', 'junior', 'ralph', 'tom',
+                    'andrew', 'brian', 'christopher', 'davis', 'eric',
+                    'guy', 'jason', 'mark', 'roger', 'ryan', 'steffan', 'tony'];
+                const isMale = maleVoices.some(male => nameLower.includes(male));
+
+                if (isMale) voiceType += ' 👨';
+
+                option.textContent = voice.name + voiceType;
+
+                // Selecionar a primeira voz Google por padrão
+                if (index === 0) {
+                    option.selected = true;
+                }
+
+                voiceSelect.appendChild(option);
+            });
+
+            // Armazenar vozes filtradas
+            voices = enUSVoices;
+            updateStatus('ready', `${voices.length} natural voice(s) available`);
+        }
+
+        // Atualizar status
+        function updateStatus(type, message) {
+            status.className = `status ${type}`;
+            status.textContent = message;
+        }
+
+        // Falar texto
+        function speak() {
+            if (speechSynthesis.speaking) {
+                updateStatus('error', 'Already speaking...');
+                return;
+            }
+
+            const text = textInput.value.trim();
+
+            if (!text) {
+                updateStatus('error', 'Please enter some text');
+                return;
+            }
+
+            currentUtterance = new SpeechSynthesisUtterance(text);
+
+            // Configurar voz
+            const selectedVoiceIndex = voiceSelect.value;
+            if (voices[selectedVoiceIndex]) {
+                currentUtterance.voice = voices[selectedVoiceIndex];
+            }
+
+            // Configurar parâmetros
+            currentUtterance.rate = parseFloat(rateInput.value);
+            currentUtterance.pitch = parseFloat(pitchInput.value);
+            currentUtterance.lang = 'en-US';
+
+            // Eventos
+            currentUtterance.onstart = () => {
+                updateStatus('speaking', '🔊 Speaking...');
+                playBtn.disabled = true;
+                stopBtn.disabled = false;
+            };
+
+            currentUtterance.onend = () => {
+                updateStatus('ready', 'Finished speaking');
+                playBtn.disabled = false;
+                stopBtn.disabled = true;
+                currentUtterance = null;
+            };
+
+            currentUtterance.onerror = (event) => {
+                updateStatus('error', `Error: ${event.error}`);
+                playBtn.disabled = false;
+                stopBtn.disabled = true;
+                currentUtterance = null;
+            };
+
+            // Falar
+            speechSynthesis.speak(currentUtterance);
+        }
+
+        // Parar fala
+        function stop() {
+            speechSynthesis.cancel();
+            updateStatus('ready', 'Stopped');
+            playBtn.disabled = false;
+            stopBtn.disabled = true;
+            currentUtterance = null;
+        }
+
+        // Atualizar valores dos sliders
+        rateInput.addEventListener('input', (e) => {
+            rateValue.textContent = e.target.value;
+        });
+
+        pitchInput.addEventListener('input', (e) => {
+            pitchValue.textContent = e.target.value;
+        });
+
+        // Event listeners
+        playBtn.addEventListener('click', speak);
+        stopBtn.addEventListener('click', stop);
+
+        // Carregar vozes quando disponíveis
+        loadVoices();
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        // Atalho de teclado: Enter para falar
+        textInput.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') {
+                speak();
+            }
+        });
+
+        // ===== ARMAZENAMENTO OFFLINE =====
+
+        // Carregar texto salvo ao iniciar
+        function loadSavedText() {
+            const savedText = localStorage.getItem('tts_text');
+            if (savedText) {
+                textInput.value = savedText;
+            }
+        }
+
+        // Salvar texto automaticamente enquanto digita
+        let saveTimeout;
+        textInput.addEventListener('input', () => {
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+                localStorage.setItem('tts_text', textInput.value);
+            }, 500); // Salva 500ms após parar de digitar
+        });
+
+        // Carregar preferências de voz, velocidade e tom
+        function loadPreferences() {
+            const savedRate = localStorage.getItem('tts_rate');
+            const savedPitch = localStorage.getItem('tts_pitch');
+            const savedVoiceIndex = localStorage.getItem('tts_voice_index');
+
+            if (savedRate) {
+                rateInput.value = savedRate;
+                rateValue.textContent = savedRate;
+            }
+
+            if (savedPitch) {
+                pitchInput.value = savedPitch;
+                pitchValue.textContent = savedPitch;
+            }
+
+            if (savedVoiceIndex && voices[savedVoiceIndex]) {
+                voiceSelect.value = savedVoiceIndex;
+            }
+        }
+
+        // Salvar preferências quando alteradas
+        rateInput.addEventListener('change', () => {
+            localStorage.setItem('tts_rate', rateInput.value);
+        });
+
+        pitchInput.addEventListener('change', () => {
+            localStorage.setItem('tts_pitch', pitchInput.value);
+        });
+
+        voiceSelect.addEventListener('change', () => {
+            localStorage.setItem('tts_voice_index', voiceSelect.value);
+        });
+
+        // Inicializar
+        loadSavedText();
+        setTimeout(loadPreferences, 100); // Aguarda vozes carregarem
+    </script>
+</body>
+
+</html>
